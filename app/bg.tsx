@@ -1,7 +1,7 @@
 import * as THREE from 'three'
-import { MeshReflectorMaterial, MeshTransmissionMaterial, useGLTF, useTexture } from '@react-three/drei'
+import { useGLTF, useTexture } from '@react-three/drei'
 import { GLTF } from 'three-stdlib'
-import React, { useLayoutEffect } from 'react'
+import React from 'react'
 
 type GLTFResult = GLTF & {
   nodes: {
@@ -17,10 +17,9 @@ type GLTFResult = GLTF & {
 }
 
 export function Model(props: React.JSX.IntrinsicElements['group']) {
-  const { nodes, materials } = useGLTF('3d-models/env.glb') as GLTFResult
+  const { nodes, materials } = useGLTF('3d-models/env.glb') as unknown as GLTFResult
 
   const texture = useTexture('textures/noiseTexture.png')
-  const distortionTexture = useTexture('textures/Texturelabs_Water_146M.jpg')
 
 
 

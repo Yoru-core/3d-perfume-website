@@ -1,18 +1,18 @@
 'use client'
 
-import { AdaptiveDpr, Environment, MeshReflectorMaterial, MeshTransmissionMaterial, OrbitControls, PerformanceMonitor, PerspectiveCamera, Stats, useTexture } from "@react-three/drei";
+import { Environment, MeshReflectorMaterial, MeshReflectorMaterialProps, PerspectiveCamera, Stats, useTexture } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Model } from "../bg";
 import { Bottle } from "../bottle";
-import { Autofocus, Bloom, ChromaticAberration, DepthOfField, EffectComposer, Sharpness, SSAO, ToneMapping, Vignette } from "@react-three/postprocessing";
+import { Bloom, ChromaticAberration, DepthOfField, EffectComposer, Sharpness, ToneMapping, Vignette } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
-import { useRef, useState } from "react";
+import { ComponentRef, useRef, useState } from "react";
 import * as THREE from 'three'
 
 
 function WaterPlane() {
 
-  const materialRef = useRef<MeshReflectorMaterialProps>()
+  const materialRef = useRef<ComponentRef<typeof MeshReflectorMaterial>>(null);
 
   // Load a seamless water normal map (or a radial ripple normal map)
   const normalMap = useTexture('textures/noiseTexture.png')
@@ -24,7 +24,6 @@ function WaterPlane() {
     normalMap.offset.x += delta * 0.02
     normalMap.offset.y += delta * 0.015
   })
-  const distortionTexture = useTexture('textures/Texturelabs_Water_146M.jpg')
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 1]} >
       <planeGeometry args={[12, 12]} />
