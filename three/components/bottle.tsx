@@ -1,4 +1,4 @@
-import * as THREE from 'three'
+import * as THREE from 'three/webgpu'
 import { useGLTF, useTexture } from '@react-three/drei'
 import { GLTF } from 'three-stdlib'
 import React from 'react'
@@ -11,10 +11,10 @@ type GLTFResult = GLTF & {
     logo: THREE.Mesh
   }
   materials: {
-    ['Material.002']: THREE.MeshPhysicalMaterial
-    ['Material.003']: THREE.MeshPhysicalMaterial
-    ['Material.001']: THREE.MeshStandardMaterial
-    ['Material.004']: THREE.MeshStandardMaterial
+    ['Material.002']: THREE.MeshPhysicalNodeMaterial
+    ['Material.003']: THREE.MeshPhysicalNodeMaterial
+    ['Material.001']: THREE.MeshStandardNodeMaterial
+    ['Material.004']: THREE.MeshStandardNodeMaterial
   }
 }
 
