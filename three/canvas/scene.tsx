@@ -17,11 +17,6 @@ import WaterPlane from "@/three/components/water";
 import EffectsLayer from "@/three/canvas/effects";
 import { Suspense } from "react";
 
-declare module "@react-three/fiber" {
-  interface ThreeElements extends ThreeToJSXElements<typeof THREE> {}
-}
-
-extend(THREE);
 function LoaderBox() {
   return (
     <mesh position={[0, 0.1, -0.5]}>
