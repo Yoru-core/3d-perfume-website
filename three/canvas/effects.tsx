@@ -9,7 +9,7 @@ import { vignette } from "three/addons/tsl/display/CRT.js";
 import { rgbShift } from "three/addons/tsl/display/RGBShiftNode.js";
 import { dof } from "three/addons/tsl/display/DepthOfFieldNode.js";
 import { chromaticAberration } from "three/addons/tsl/display/ChromaticAberrationNode.js";
-import { float, nodeObject, vec3 } from "three/tsl";
+import { float, renderOutput } from "three/tsl";
 
 export default function EffectsLayer() {
   const { gl, scene, camera } = useThree();
@@ -20,12 +20,26 @@ export default function EffectsLayer() {
       gl as unknown as THREE.WebGPURenderer,
     );
     const scenePass = TSL.pass(scene, camera);
+    const sceneColor = scenePass.getTextureNode("output");
+    const bloomPass = bloom(scenePass, 0.5, 0.4, 1.15);
+    const withBloom = sceneColor.add(bloomPass);
 
-    const bloomPass = bloom(scenePass, 0.8, 0.5, 0.8);
+    // 3. Chromatic aberration (subtle lens fringe near screen edges)
+    // chromaticAberration(node, strength, center, scale)
+    const withCA = chromaticAberration(
+      withBloom,
+      float(0.25),
+      new THREE.Vector2(0.5, 0.5),
+      float(1.05),
+    );
 
-    const vignettePass = vignette(vec3(0), float(0.5), 0.5, TSL.screenUV);
+    // 4. Tone mapping & color space conversion
+    const toneMapped = renderOutput(withCA);
 
-    pipeline.outputNode = scenePass.add(bloomPass);
+    // 5. Vignette (applied on .rgb after tone mapping)
+    // vignette(color, intensity, smoothness)
+    const finalOutput = vignette(toneMapped.rgb, float(0.8), 0.65);
+    pipeline.outputNode = finalOutput;
     pipelineRef.current = pipeline;
 
     return () => pipeline.dispose();

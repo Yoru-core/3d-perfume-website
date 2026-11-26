@@ -6,11 +6,6 @@ import {
   mod,
   instancedBufferAttribute,
   rotate,
-  screenUV,
-  color,
-  vec2,
-  vec3,
-  float,
 } from "three/tsl";
 
 import { useThree } from "@react-three/fiber";
@@ -24,7 +19,7 @@ export function Leafs() {
   const { camera } = useThree();
 
   const sprite = useLoader(THREE.TextureLoader, "textures/blossom.png");
-  sprite.colorSpace = THREE.SRGBColorSpace;
+  // sprite.colorSpace = THREE.SRGBColorSpace;
 
   camera.layers.enable(0);
   camera.layers.enable(1);
