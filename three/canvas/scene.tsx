@@ -1,15 +1,7 @@
 "use client";
 
-import {
-  Environment,
-  Html,
-  OrbitControls,
-  PerspectiveCamera,
-  Stats,
-  useProgress,
-} from "@react-three/drei";
+import { Environment, PerspectiveCamera, Stats } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
-import { Model } from "../components/bg";
 import { Bottle } from "../components/bottle";
 import * as THREE from "three/webgpu";
 import Lights from "@/three/canvas/lights";
@@ -60,7 +52,6 @@ export default function Scene() {
           />
           <Bottle />
           <WaterPlane />
-          {/*<Model />*/}
           <Lights />
           <Leafs />
         </Suspense>

@@ -195,7 +195,7 @@ export function FancyVeloraLoader() {
 
         {/* Brand Wordmark */}
         <h1 className="text-lg font-light tracking-[0.5em] text-white uppercase pl-[0.5em]">
-          Aurel
+          Velora
         </h1>
 
         {/* Hairline Divider & Tabular Counter */}
