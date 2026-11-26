@@ -13,7 +13,6 @@ import {
   float,
 } from "three/tsl";
 
-import { Inspector } from "three/addons/inspector/Inspector.js";
 import { useThree } from "@react-three/fiber";
 import { useLoader } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
@@ -22,7 +21,7 @@ const COUNT = 5000;
 const LAYER_COLORS = [0xd70654, 0xffd95f, 0xb8d576];
 
 export function Leafs() {
-  const { camera, scene } = useThree();
+  const { camera } = useThree();
 
   const sprite = useLoader(THREE.TextureLoader, "textures/blossom.png");
   sprite.colorSpace = THREE.SRGBColorSpace;
@@ -44,28 +43,6 @@ export function Leafs() {
       materials.forEach((mat) => mat.dispose());
     };
   }, [geo, materials]);
-
-  const rendererInspector = new Inspector();
-
-  const layers = {
-    Red: true,
-    Yellow: true,
-    Green: true,
-  };
-
-  const gui = rendererInspector.createParameters("Layers");
-
-  gui.add(layers, "Red").onChange(() => {
-    camera.layers.toggle(0);
-  });
-
-  gui.add(layers, "Yellow").onChange(() => {
-    camera.layers.toggle(1);
-  });
-
-  gui.add(layers, "Green").onChange(() => {
-    camera.layers.toggle(2);
-  });
 
   return (
     <group>
@@ -141,10 +118,22 @@ function createLeafMaterial(
   });
 
   // Explicit TSL casts fix all TypeScript overload/property errors
-  const instancePosition = vec3(instancedBufferAttribute(positionAttribute));
-  const instanceDirection = vec3(instancedBufferAttribute(directionAttribute));
-  const instanceRotation = vec3(instancedBufferAttribute(rotationAttribute));
-  const instanceTime = float(instancedBufferAttribute(timeAttribute));
+  const instancePosition = instancedBufferAttribute<"vec3">(
+    positionAttribute,
+    "vec3",
+  );
+  const instanceDirection = instancedBufferAttribute<"vec3">(
+    directionAttribute,
+    "vec3",
+  );
+  const instanceRotation = instancedBufferAttribute<"vec3">(
+    rotationAttribute,
+    "vec3",
+  );
+  const instanceTime = instancedBufferAttribute<"float">(
+    timeAttribute,
+    "float",
+  );
 
   const localTime = instanceTime.add(time.mul(0.02));
   const modTime = mod(localTime, 1.0);
