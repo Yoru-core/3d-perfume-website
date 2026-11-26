@@ -1,4 +1,3 @@
-import { useTexture } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import {
@@ -15,42 +14,11 @@ import * as THREE from "three/webgpu";
 import { TSL } from "three/webgpu";
 
 export default function WaterPlane() {
-  //   const materialRef = useRef<ComponentRef<typeof MeshReflectorMaterial>>(null);
-  //
-  //   // Load a seamless water normal map (or a radial ripple normal map)
-  //   const normalMap = useTexture('textures/noiseTexture.png')
-
-  //
-
-  const noise = TSL.mx_noise_float(TSL.uv().mul(100.0));
-  const noiseTexture = TSL.rtt(noise, 1024, 1024);
-  const normalMap = useTexture("textures/noiseTexture.png");
-  normalMap.wrapS = normalMap.wrapT = THREE.RepeatWrapping;
-  normalMap.repeat.set(4, 4);
-  // Create WebGPU-compatible reflection and animated normal nodes
-  const { reflection, normalNode, offsetUniform } = useMemo(() => {
-    const refl = THREE.TSL.reflector({ resolution: 0.5 }); // 0.5 = half screen res
-    refl.target.rotateX(-Math.PI / 2);
-
-    // Animate UVs directly on the GPU via TSL
-    noiseTexture.uvNode = TSL.uv().add(TSL.time.mul(TSL.vec2(0.02, 0.015)));
-
-    const offset = TSL.uniform(new THREE.Vector2(0, 0));
-
-    // Scroll the baked texture's UVs using the uniform
-    noiseTexture.uvNode = TSL.uv().add(offset);
-    return {
-      reflection: refl,
-      normalNode: TSL.bumpMap(noiseTexture),
-      offsetUniform: offset,
-    };
-  }, [noiseTexture]);
-
   const { scene } = useThree();
 
   const { floorMat, reflectionTarget } = useMemo(() => {
     // 1. Planar reflector
-    const reflection = reflector({ resolution: 0.5 });
+    const reflection = reflector({ resolution: 1 });
     reflection.target.rotateX(-Math.PI / 2);
 
     // 2. Animated noise for drifting puddles & water ripples
@@ -64,7 +32,7 @@ export default function WaterPlane() {
     );
     const n = mx_noise_float(noiseCoord);
     // 0 = dry olive sand, 1 = smooth water puddle
-    const puddleMask = smoothstep(float(-0.05), float(0.03), n);
+    const puddleMask = smoothstep(float(-0.15), float(0.03), n);
 
     // 3. Water surface ripples (distorts the reflection UVs)
     const rippleCoord1 = vec3(
@@ -94,6 +62,7 @@ export default function WaterPlane() {
     const floorMat = new THREE.MeshStandardNodeMaterial({
       roughnessNode: mix(float(0.9), float(0.03), puddleMask),
       metalnessNode: float(0.0),
+
       // Add reflection ONLY inside the puddle mask
       colorNode: surfaceBase.add(reflection.mul(puddleMask).mul(0.95)),
     });
@@ -112,16 +81,11 @@ export default function WaterPlane() {
   return (
     <>
       {/* Puddle & Sand Ground Plane */}
-      <mesh
-        rotation={[-Math.PI / 2, 0, 0]}
-        position={[0, 0, 1]}
-        material={floorMat}
-      >
+      <mesh rotation={[-Math.PI / 2, 0, 0]} material={floorMat}>
         <planeGeometry args={[100, 100]} />
       </mesh>
     </>
-    // <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 1]} material={material}>
-    /* <planeGeometry args={[60, 60]} /> */
+
     /* <MeshReflectorMaterial
           ref={materialRef}
           blur={[300, 100]}          // Softens the reflection vertically like the bottle's reflection
@@ -138,14 +102,5 @@ export default function WaterPlane() {
           normalMap={normalMap}
           normalScale={[0.15, 0.15]} // Subtle distortion so reflections stay readable
         /> */
-    /* <meshStandardNodeMaterial
-          colorNode={reflection}
-          normalNode={normalNode} // Or wire normalNode into normalNode={normalMap(normalNode)}
-          roughness={0.15}
-          metalness={0.8}
-        /> */
-    /* The reflector camera must be added to the scene */
-    /* <primitive object={reflection.target} /> */
-    // </mesh>
   );
 }

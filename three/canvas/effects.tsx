@@ -20,31 +20,12 @@ export default function EffectsLayer() {
       gl as unknown as THREE.WebGPURenderer,
     );
     const scenePass = TSL.pass(scene, camera);
-    const sceneColor = scenePass.getTextureNode("output");
-    const colorTexture = scenePass.getTextureNode();
-    const viewZTexture = scenePass.getViewZNode();
 
-    // 2. Apply Depth of Field bokeh blur focused on the central model
-    const focusDistance = 4.5;
-    const focalLength = 1.2;
-    const bokehScale = 5;
-
-    const bloomPass = bloom(sceneColor, 1.2);
-    // const chromaticAberrationPass = chromaticAberration(bloomPass);
-    const withRgbShift = rgbShift(bloomPass, 0.002);
-    const dofPass = dof(
-      bloomPass,
-      viewZTexture,
-      focusDistance,
-      focalLength,
-      bokehScale,
-    );
+    const bloomPass = bloom(scenePass, 0.8, 0.5, 0.8);
 
     const vignettePass = vignette(vec3(0), float(0.5), 0.5, TSL.screenUV);
 
-    const finalOutput = withRgbShift;
-    // const shiftedPass = rgbShift(scenePass, 0.003, 0.0);
-    pipeline.outputNode = finalOutput;
+    pipeline.outputNode = scenePass.add(bloomPass);
     pipelineRef.current = pipeline;
 
     return () => pipeline.dispose();

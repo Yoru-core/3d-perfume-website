@@ -3,19 +3,20 @@
 import {
   Environment,
   Html,
+  OrbitControls,
   PerspectiveCamera,
   Stats,
   useProgress,
 } from "@react-three/drei";
-import { Canvas, extend, type ThreeToJSXElements } from "@react-three/fiber";
+import { Canvas } from "@react-three/fiber";
 import { Model } from "../components/bg";
 import { Bottle } from "../components/bottle";
 import * as THREE from "three/webgpu";
-
 import Lights from "@/three/canvas/lights";
 import WaterPlane from "@/three/components/water";
 import EffectsLayer from "@/three/canvas/effects";
 import { Suspense } from "react";
+import { Leafs } from "../components/leafsParticles";
 
 function LoaderBox() {
   return (
@@ -40,12 +41,14 @@ export default function Scene() {
       gl={async (props) => {
         const renderer = new THREE.WebGPURenderer(props as any);
         await renderer.init();
+        // renderer.toneMapping = THREE.AgXToneMapping;
         return renderer;
       }}
     >
       <Stats />
 
       <color attach="background" args={[bgColor]} />
+      {/*<OrbitControls />*/}
 
       <PerspectiveCamera
         makeDefault
@@ -62,15 +65,14 @@ export default function Scene() {
         environmentRotation={[0, 4.2, 0]}
         environmentIntensity={1}
       />
-
       <Suspense fallback={<Loader />}>
         <Bottle />
-        {/*<EffectsLayer />*/}
         <WaterPlane />
         {/*<Model />*/}
         <Lights />
+        <Leafs />
       </Suspense>
-
+      <EffectsLayer />
       <fogExp2 attach="fog" args={[bgColor, 0.3]} />
     </Canvas>
   );
