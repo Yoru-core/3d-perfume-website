@@ -152,14 +152,11 @@ export function GpuPlaneScatter({ count = 2500, areaSize = 15 }) {
     const mat = new THREE.MeshStandardNodeMaterial({ color: "red" });
 
     // Deterministic pseudo-random (x, z) from instanceIndex
-    const hashX = sin(instanceIndex.mul(12.9898))
-      .mul(43758.5453)
-      .fract()
-      .sub(0.5);
-    const hashZ = cos(instanceIndex.mul(78.233))
-      .mul(43758.5453)
-      .fract()
-      .sub(0.5);
+
+    const idx = float(instanceIndex);
+
+    const hashX = sin(idx.mul(12.9898)).mul(43758.5453).fract().sub(0.5);
+    const hashZ = cos(idx.mul(78.233)).mul(43758.5453).fract().sub(0.5);
 
     const worldPos = vec3(hashX.mul(areaSize), 0, hashZ.mul(areaSize));
 
@@ -204,9 +201,10 @@ export function useFallingPetalsMaterial({
     });
 
     // 1. Deterministic random seeds per petal from instanceIndex
-    const seed1 = fract(sin(instanceIndex.mul(12.9898)).mul(43758.5453));
-    const seed2 = fract(sin(instanceIndex.mul(78.233)).mul(43758.5453));
-    const seed3 = fract(sin(instanceIndex.mul(39.425)).mul(43758.5453));
+    const idx = float(instanceIndex);
+    const seed1 = fract(sin(idx.mul(12.9898)).mul(43758.5453));
+    const seed2 = fract(sin(idx.mul(78.233)).mul(43758.5453));
+    const seed3 = fract(sin(idx.mul(39.425)).mul(43758.5453));
 
     // 2. Tumbling 3D rotation in local space before world offset
     const tumbleSpeed = seed1.mul(2.0).add(1.5);
