@@ -27,8 +27,8 @@ export function Bottle(props: React.JSX.IntrinsicElements["group"]) {
     // {...materials['Material.002']}
     color: "pink",
     transmission: 1,
-    transparent: true,
-    opacity: 1,
+    // transparent: true,
+    // opacity: 1,
     ior: 1.52,
     thickness: 0.5,
     roughness: 0.05,
@@ -36,7 +36,7 @@ export function Bottle(props: React.JSX.IntrinsicElements["group"]) {
     reflectivity: 0.9,
     clearcoat: 1,
     clearcoatRoughness: 0.05,
-    side: THREE.DoubleSide,
+    side: THREE.FrontSide,
   });
 
   const capMaterial = new THREE.MeshStandardNodeMaterial({

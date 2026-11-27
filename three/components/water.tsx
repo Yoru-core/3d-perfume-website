@@ -3,46 +3,53 @@ import { useEffect, useMemo } from "react";
 import {
   color,
   float,
+  Fn,
   mix,
   mx_noise_float,
   positionWorld,
   reflector,
   smoothstep,
+  vec2,
   vec3,
 } from "three/tsl";
 import * as THREE from "three/webgpu";
 import { TSL } from "three/webgpu";
+import { QualityTier } from "../canvas/scene";
 
-export default function WaterPlane() {
+export default function WaterPlane({ quality }: { quality: QualityTier }) {
   const { scene } = useThree();
+  const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
 
   const { floorMat, reflectionTarget } = useMemo(() => {
+    const resScale =
+      quality === "high" ? 0.5 : quality === "medium" || isMobile ? 0.35 : 0.25;
+
     // 1. Planar reflector
-    const reflection = reflector({ resolution: 1 });
+    const reflection = reflector({ resolutionScale: resScale });
     reflection.target.rotateX(-Math.PI / 2);
 
     // 2. Animated noise for drifting puddles & water ripples
     const speed = TSL.time.mul(0.25);
 
     // 2. Puddle mask using 3D world coordinates (prevents vec2 noise issues)
-    const noiseCoord = vec3(
+    const noiseCoord = vec2(
       positionWorld.x.mul(6).add(speed.mul(0.2)),
-      speed.mul(0.15), // Animating Y makes the 3D noise smoothly morph in place
-      positionWorld.z.mul(6),
+      positionWorld.z.mul(6).add(speed.mul(0.15)),
+      // speed.mul(0.15), // Animating Y makes the 3D noise smoothly morph in place
     );
     const n = mx_noise_float(noiseCoord);
     // 0 = dry olive sand, 1 = smooth water puddle
     const puddleMask = smoothstep(float(-0.15), float(0.03), n);
 
     // 3. Water surface ripples (distorts the reflection UVs)
-    const rippleCoord1 = vec3(
+    const rippleCoord1 = vec2(
       positionWorld.x.mul(12.0).add(speed),
-      float(0.0),
+      // float(0.0),
       positionWorld.z.mul(12.0).sub(speed.mul(0.7)),
     );
-    const rippleCoord2 = vec3(
+    const rippleCoord2 = vec2(
       positionWorld.x.mul(18.0).sub(speed.mul(0.8)),
-      float(1.0),
+      // float(1.0),
       positionWorld.z.mul(18.0).add(speed),
     );
 
@@ -70,7 +77,7 @@ export default function WaterPlane() {
       floorMat,
       reflectionTarget: reflection.target,
     };
-  }, []);
+  }, [quality]);
 
   useEffect(() => {
     scene.add(reflectionTarget);
