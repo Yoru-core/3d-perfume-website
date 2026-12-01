@@ -14,18 +14,15 @@ import {
 } from "three/tsl";
 import * as THREE from "three/webgpu";
 import { TSL } from "three/webgpu";
-import { QualityTier } from "../canvas/scene";
+// import { QualityTier } from "../canvas/scene";
 
-export default function WaterPlane({ quality }: { quality: QualityTier }) {
+export default function WaterPlane() {
   const { scene } = useThree();
   const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
 
   const { floorMat, reflectionTarget } = useMemo(() => {
-    const resScale =
-      quality === "high" ? 0.5 : quality === "medium" || isMobile ? 0.35 : 0.25;
-
     // 1. Planar reflector
-    const reflection = reflector({ resolutionScale: resScale });
+    const reflection = reflector({ resolutionScale: isMobile ? 0.5 : 1 });
     reflection.target.rotateX(-Math.PI / 2);
 
     // 2. Animated noise for drifting puddles & water ripples
@@ -77,7 +74,7 @@ export default function WaterPlane({ quality }: { quality: QualityTier }) {
       floorMat,
       reflectionTarget: reflection.target,
     };
-  }, [quality]);
+  }, [isMobile]);
 
   useEffect(() => {
     scene.add(reflectionTarget);
@@ -86,14 +83,13 @@ export default function WaterPlane({ quality }: { quality: QualityTier }) {
     };
   }, [scene, reflectionTarget]);
   return (
-    <>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} material={floorMat}>
       {/* Puddle & Sand Ground Plane */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} material={floorMat}>
-        <planeGeometry args={[100, 100]} />
-      </mesh>
-    </>
+      <planeGeometry args={[100, 100]} />
+    </mesh>
+  );
 
-    /* <MeshReflectorMaterial
+  /* <MeshReflectorMaterial
           ref={materialRef}
           blur={[300, 100]}          // Softens the reflection vertically like the bottle's reflection
           resolution={1024}          // Reflection texture quality
@@ -109,5 +105,4 @@ export default function WaterPlane({ quality }: { quality: QualityTier }) {
           normalMap={normalMap}
           normalScale={[0.15, 0.15]} // Subtle distortion so reflections stay readable
         /> */
-  );
 }

@@ -1,108 +1,165 @@
-// app/page.tsx
 "use client";
 
+import { Navbar } from "@/components/navbar";
+import HeroContent from "@/components/sections/Hero";
 import dynamic from "next/dynamic";
-// import { Search, ShoppingBag, ChevronRight } from 'lucide-react'
+import { FancyVeloraLoader } from "../three/components/scene-loader";
+import { Suspense, useCallback, useRef, useState } from "react";
+import { Footer } from "@/components/footer";
+import { useGSAP } from "@gsap/react";
+import {
+  Environment,
+  PerspectiveCamera,
+  Preload,
+  Stats,
+} from "@react-three/drei";
+import EffectsLayer from "@/three/canvas/effects";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Canvas } from "@react-three/fiber";
+import Lights from "@/three/canvas/lights";
+import * as THREE from "three/webgpu";
+import { scrollStore } from "@/store/scrollStore";
+import { HERO_COLOR } from "@/store/sectionsColors";
+import { BackgroundController } from "@/three/components/backgroundController";
 
 const Scene = dynamic(() => import("@/three/canvas/scene"), { ssr: false });
+
+gsap.registerPlugin(ScrollTrigger);
+
 export default function HomePage() {
+  const [isLoaderDone, setIsLoaderDone] = useState(false);
+
+  const handleLoaderComplete = useCallback(() => {
+    setIsLoaderDone(true);
+  }, []);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const storyTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: "#story",
+          start: "top bottom", // Starts as soon as #story enters bottom of screen
+          end: "top top", // Finishes when #story reaches the top of screen
+          scrub: 1.2,
+          onUpdate: (self) => {
+            scrollStore.storyProgress = self.progress;
+          },
+        },
+      });
+
+      // Fade out Hero HTML & slide Story HTML in
+      storyTl.to("#hero", { opacity: 0, y: -20, ease: "back.out" }, 0).fromTo(
+        ".story-content",
+        { opacity: 0, y: 1 },
+        {
+          // stagger: 0.1
+          opacity: 1,
+          y: 0,
+          ease: "back.in",
+        },
+        0.2,
+      );
+    },
+    { scope: containerRef },
+  );
+  // 87CEEB sky hex
+  // 800020 burgndi hex
   return (
-    <main className="relative min-h-screen w-full overflow-x-hidden">
-      {/* 1. FIXED 3D BACKGROUND LAYER */}
-      <div className="fixed inset-0 z-0">
-        <Scene />
+    <div
+      className="relative min-h-screen w-full overflow-hidden"
+      ref={containerRef}
+    >
+      <FancyVeloraLoader onComplete={handleLoaderComplete} />
+
+      <div className="pointer-events-none fixed inset-0 z-0  h-screen w-full">
+        <Canvas
+          dpr={[1, 1.5]}
+          gl={async (props: any) => {
+            const renderer = new THREE.WebGPURenderer({
+              ...props,
+              antialias: true,
+            });
+            await renderer.init();
+            return renderer;
+          }}
+        >
+          <Stats />
+          <Suspense fallback={null}>
+            <color attach="background" args={[HERO_COLOR]} />
+            <BackgroundController />
+            <Scene />
+            <fogExp2 attach="fog" args={[HERO_COLOR, 0.3]} />
+            <PerspectiveCamera
+              makeDefault
+              far={1000}
+              near={0.1}
+              fov={28.719}
+              position={[0, 0.08, 0.25]}
+            />
+            <Environment
+              files="hdri/cape_hill_2k.exr"
+              backgroundRotation={[0, -1.2, 0.2]}
+              backgroundIntensity={2}
+              environmentRotation={[0, 4.2, 0]}
+              environmentIntensity={1}
+            />
+            <Lights />
+            <EffectsLayer />
+            <Preload all />
+          </Suspense>
+        </Canvas>
       </div>
 
-      {/* 2. TOP NAVIGATION BAR */}
-      <header className="fixed top-0 left-0 right-0 z-20 flex items-center justify-between px-8 py-7 md:px-16 pointer-events-none">
-        {/* Brand Logo */}
-        <a href="#" className="flex items-center gap-3 pointer-events-auto">
-          <span className="font-serif text-3xl font-light tracking-tighter">
-            V
-          </span>
-          <span className="font-sans text-sm tracking-[0.35em] font-medium uppercase">
-            Velora
-          </span>
-        </a>
+      {/* Persistent 3D scene */}
+      {/*className="pointer-events-none fixed inset-0 z-0"  */}
+      {/* Website content */}
+      <Navbar />
+      <main className="relative z-10 w-full pointer-events-none">
+        {/* Section 1: Hero */}
+        <section id="hero" className="h-screen w-full text-black">
+          <HeroContent shouldAnimate={isLoaderDone} />
+        </section>
 
-        {/* Center Nav Links */}
-        <nav className="hidden md:flex items-center gap-10 font-sans text-[11px] tracking-[0.22em] uppercase text-white pointer-events-auto">
-          <a
-            href="#home"
-            className="hover:text-[#1c1917] font-medium hover:border-b border-[#1c1917] pb-1"
-          >
-            Home
-          </a>
-          <a
-            href="#collection"
-            className="hover:text-[#1c1917] hover:border-b transition-colors"
-          >
-            Collection
-          </a>
-          <a
-            href="#about"
-            className="hover:text-[#1c1917] hover:border-b transition-colors"
-          >
-            About
-          </a>
-          <a
-            href="#journal"
-            className="hover:text-[#1c1917] hover:border-b transition-colors"
-          >
-            Journal
-          </a>
-          <a
-            href="#contact"
-            className="hover:text-[#1c1917] hover:border-b transition-colors"
-          >
-            Contact
-          </a>
-        </nav>
+        {/* Section 2: Scent Story (Text on Left, 3D Bottle shifts Right) */}
+        <section
+          id="story"
+          className="h-screen w-full flex items-center px-12 md:px-24"
+        >
+          <div className="story-content pointer-events-auto max-w-md space-y-4">
+            <p className="text-xs uppercase tracking-[0.25em] text-white/70">
+              01 — The Story
+            </p>
+            <h2 className="font-serif text-4xl md:text-5xl text-white leading-tight">
+              A memory bottled in crimson glass.
+            </h2>
+            <p className="text-sm text-white/80 leading-relaxed">
+              Inspired by twilight gardens after rain, Aurel blends dark
+              blackcurrant with velvety jasmine petals and warm amber vanilla.
+            </p>
+          </div>
+        </section>
 
-        {/* Right Utility Icons */}
-        <div className="flex items-center gap-6 pointer-events-auto text-[#1c1917]/85">
-          <button
-            aria-label="Search"
-            className="hover:text-black transition-colors"
-          >
-            {/* <Search className="w-[18px] h-[18px] stroke-[1.4]" /> */}
-            <svg
-              fill="white"
-              width="20px"
-              height="20px"
-              viewBox="0 0 24 24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path d="M21.71,20.29,18,16.61A9,9,0,1,0,16.61,18l3.68,3.68a1,1,0,0,0,1.42,0A1,1,0,0,0,21.71,20.29ZM11,18a7,7,0,1,1,7-7A7,7,0,0,1,11,18Z" />
-            </svg>
-          </button>
-          <button
-            aria-label="Shopping Bag"
-            className="hover:text-black transition-colors"
-          >
-            {/* <ShoppingBag className="w-[18px] h-[18px] stroke-[1.4]" /> */}
-            <svg
-              width="20px"
-              height="20px"
-              viewBox="0 0 15 15"
-              fill="white"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path d="M2.40114 6.38957L1.9042 6.33435L2.40114 6.38957ZM1.62336 13.3896L2.1203 13.4448L1.62336 13.3896ZM13.3766 13.3896L12.8797 13.4448L13.3766 13.3896ZM12.5988 6.38957L13.0958 6.33435L12.5988 6.38957ZM1.9042 6.33435L1.12642 13.3344L2.1203 13.4448L2.89808 6.44478L1.9042 6.33435ZM2.61724 15H12.3827V14H2.61724V15ZM13.8735 13.3344L13.0958 6.33435L12.1019 6.44478L12.8797 13.4448L13.8735 13.3344ZM11.6049 5H3.39502V6H11.6049V5ZM13.0958 6.33435C13.0114 5.5747 12.3693 5 11.6049 5V6C11.8597 6 12.0737 6.19157 12.1019 6.44478L13.0958 6.33435ZM12.3827 15C13.2767 15 13.9723 14.2229 13.8735 13.3344L12.8797 13.4448C12.9126 13.741 12.6807 14 12.3827 14V15ZM1.12642 13.3344C1.02769 14.2229 1.72323 15 2.61724 15V14C2.31924 14 2.08739 13.741 2.1203 13.4448L1.12642 13.3344ZM2.89808 6.44478C2.92622 6.19157 3.14025 6 3.39502 6V5C2.6307 5 1.9886 5.5747 1.9042 6.33435L2.89808 6.44478ZM4.99998 4V3.5H3.99998V4H4.99998ZM9.99998 3.5V4H11V3.5H9.99998ZM7.49998 1C8.88069 1 9.99998 2.11929 9.99998 3.5H11C11 1.567 9.43298 0 7.49998 0V1ZM4.99998 3.5C4.99998 2.11929 6.11927 1 7.49998 1V0C5.56698 0 3.99998 1.567 3.99998 3.5H4.99998Z" />
-            </svg>
-          </button>
-        </div>
-      </header>
+        {/* Section 3: Ingredients */}
+        <section
+          id="ingredients"
+          className="h-screen w-full flex items-center justify-end px-12 md:px-24"
+        >
+          <div className="pointer-events-auto max-w-md">
+            <h2 className="font-serif text-4xl text-white">Ingredients</h2>
+          </div>
+        </section>
 
-      {/* 3. HERO SECTION (100VH) */}
-
-      {/* Next Scroll Sections Go Below Here */}
-      <section
-        id="collection"
-        className="relative z-10 min-h-screen pointer-events-none"
-      >
-        {/* Section 02 content */}
-      </section>
-    </main>
+        {/* Section 4: Collection Grid (Solid curtain sliding up over 3D scene) */}
+        <section
+          id="collection"
+          className="relative z-20 pointer-events-auto min-h-screen w-full bg-[#1a0b0e] text-white p-12"
+        >
+          <h2 className="font-serif text-4xl">Collection</h2>
+        </section>
+      </main>
+      <Footer />
+    </div>
   );
 }

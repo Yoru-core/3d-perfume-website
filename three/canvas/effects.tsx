@@ -8,9 +8,8 @@ import { vignette } from "three/addons/tsl/display/CRT.js";
 import { dof } from "three/addons/tsl/display/DepthOfFieldNode.js";
 import { chromaticAberration } from "three/addons/tsl/display/ChromaticAberrationNode.js";
 import { float, renderOutput, uniform } from "three/tsl";
-import { QualityTier } from "./scene";
 
-export default function EffectsLayer({ quality }: { quality: QualityTier }) {
+export default function EffectsLayer() {
   const { gl, scene, camera } = useThree();
   const pipelineRef = useRef<THREE.RenderPipeline | null>(null);
   const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
@@ -27,44 +26,25 @@ export default function EffectsLayer({ quality }: { quality: QualityTier }) {
     const bloomPass = bloom(sceneColor, 0.5, 0.4, 1.15);
     const withBloom = sceneColor.add(bloomPass);
 
-    const postDof = isMobile
-      ? withBloom
-      : dof(withBloom, sceneViewZ, uniform(0.95), uniform(0.77), uniform(2));
-
-    let currentPass: any = sceneColor.add(bloomPass);
-
-    // 2. Only run heavy Bokeh DOF on High quality
-    if (quality === "high") {
-      currentPass = dof(
-        currentPass,
-        sceneViewZ,
-        uniform(0.95),
-        uniform(0.77),
-        uniform(2),
-      );
-    }
-
-    // 3. Skip Chromatic Aberration on Low quality
-    if (quality !== "low" || isMobile) {
-      currentPass = chromaticAberration(
-        currentPass,
-        float(0.25),
-        new THREE.Vector2(0.5, 0.5),
-        float(1.05),
-      );
-    }
+    const postDof = dof(
+      withBloom,
+      sceneViewZ,
+      uniform(1),
+      uniform(0.77),
+      uniform(2),
+    );
 
     // 3. Chromatic aberration (subtle lens fringe near screen edges)
     // chromaticAberration(node, strength, center, scale)
-    // const withCA = chromaticAberration(
-    //   postDof,
-    //   float(0.25),
-    //   new THREE.Vector2(0.5, 0.5),
-    //   float(1.05),
-    // );
+    const withCA = chromaticAberration(
+      postDof,
+      float(0.25),
+      new THREE.Vector2(0.5, 0.5),
+      float(1.05),
+    );
 
     // 4. Tone mapping & color space conversion
-    const toneMapped = renderOutput(currentPass);
+    const toneMapped = renderOutput(withCA);
 
     // 5. Vignette (applied on .rgb after tone mapping)
     // vignette(color, intensity, smoothness)

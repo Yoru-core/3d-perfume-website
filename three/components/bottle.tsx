@@ -1,7 +1,12 @@
 import * as THREE from "three/webgpu";
 import { useGLTF } from "@react-three/drei";
 import { GLTF } from "three-stdlib";
-import React from "react";
+import React, { useRef } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import ScrollTrigger from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 type GLTFResult = GLTF & {
   nodes: {
@@ -18,42 +23,62 @@ type GLTFResult = GLTF & {
   };
 };
 
+const glassmaterial = new THREE.MeshPhysicalNodeMaterial({
+  // {...materials['Material.002']}
+  color: "pink",
+  transmission: 1,
+  // transparent: true,
+  // opacity: 1,
+  ior: 1.52,
+  thickness: 0.5,
+  roughness: 0.05,
+  metalness: 0,
+  reflectivity: 0.9,
+  clearcoat: 1,
+  clearcoatRoughness: 0.05,
+  side: THREE.FrontSide,
+});
+
+const capMaterial = new THREE.MeshStandardNodeMaterial({
+  color: "#151517", // Deep charcoal-black (never pure #000000 so studs stay visible)
+  roughness: 0.55, // Smooth matte-satin molded plastic finish
+  metalness: 0.05,
+  // ior: 1.49, // Standard ABS/acrylic cap refractive index
+  // reflectivity: 0.45,
+  // clearcoat: 0.15, // Subtle edge catchlight on the pyramidal Rockstuds
+  // clearcoatRoughness: 0.45,
+});
+
+const FluidMaterial = new THREE.MeshBasicNodeMaterial({
+  color: "darkred", // Deep charcoal-black (never pure #000000 so studs stay visible)
+  // Smooth matte-satin molded plastic finish
+});
+
 export function Bottle(props: React.JSX.IntrinsicElements["group"]) {
   const { nodes, materials } = useGLTF(
     "3d-models/Bottle-model.glb",
   ) as unknown as GLTFResult;
 
-  const glassmaterial = new THREE.MeshPhysicalNodeMaterial({
-    // {...materials['Material.002']}
-    color: "pink",
-    transmission: 1,
-    // transparent: true,
-    // opacity: 1,
-    ior: 1.52,
-    thickness: 0.5,
-    roughness: 0.05,
-    metalness: 0,
-    reflectivity: 0.9,
-    clearcoat: 1,
-    clearcoatRoughness: 0.05,
-    side: THREE.FrontSide,
-  });
+  const bottleCapRef = useRef<THREE.Group>(null!);
 
-  const capMaterial = new THREE.MeshStandardNodeMaterial({
-    color: "#151517", // Deep charcoal-black (never pure #000000 so studs stay visible)
-    roughness: 0.55, // Smooth matte-satin molded plastic finish
-    metalness: 0.05,
-    // ior: 1.49, // Standard ABS/acrylic cap refractive index
-    // reflectivity: 0.45,
-    // clearcoat: 0.15, // Subtle edge catchlight on the pyramidal Rockstuds
-    // clearcoatRoughness: 0.45,
-  });
+  // useGSAP(() => {
+  //   if (!bottleCapRef.current) return;
 
-  const FluidMaterial = new THREE.MeshStandardNodeMaterial({
-    color: "darkred", // Deep charcoal-black (never pure #000000 so studs stay visible)
-    roughness: 0.95, // Smooth matte-satin molded plastic finish
-  });
+  //   const tl = gsap.timeline({
+  //     scrollTrigger: {
+  //       trigger: "#story",
+  //       start: "top bottom",
+  //       end: "top top",
+  //       scrub: 1,
+  //     },
+  //   });
 
+  //   tl.to(bottleCapRef.current.position, { y: 1 }, 0).to(
+  //     bottleCapRef.current.rotation,
+  //     { y: -5 },
+  //     0,
+  //   );
+  // });
   return (
     <group {...props} dispose={null}>
       {/* <group position={[0.138, -0.005, -0.746]} rotation={[0, -0.277, 0]} scale={0.213}> */}
@@ -67,7 +92,7 @@ export function Bottle(props: React.JSX.IntrinsicElements["group"]) {
           position={[0.002, 0.389, 0.003]}
         />
 
-        {/*<mesh
+        <mesh
           castShadow
           receiveShadow
           geometry={nodes.bottel001.geometry}
@@ -75,9 +100,10 @@ export function Bottle(props: React.JSX.IntrinsicElements["group"]) {
           material={FluidMaterial}
           position={[0.002, 0.439, 0.007]}
           scale={1.003}
-        />*/}
+        />
         {/* BOCHON */}
         <mesh
+          ref={bottleCapRef}
           castShadow
           receiveShadow
           geometry={nodes.Circle.geometry}

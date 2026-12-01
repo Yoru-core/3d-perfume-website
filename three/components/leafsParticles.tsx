@@ -12,7 +12,7 @@ import { useThree } from "@react-three/fiber";
 import { useLoader } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 
-const COUNT = 5000;
+const COUNT = 2500;
 const LAYER_COLORS = [0xd70654, 0xffd95f, 0xb8d576];
 
 export function Leafs() {
@@ -100,7 +100,7 @@ function createLeafMaterial(
     1,
   );
 
-  const material = new THREE.MeshPhysicalNodeMaterial({
+  const material = new THREE.MeshStandardNodeMaterial({
     color: leafColor,
     map: sprite,
     alphaMap: sprite,

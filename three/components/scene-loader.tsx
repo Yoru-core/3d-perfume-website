@@ -1,7 +1,10 @@
 import { useProgress } from "@react-three/drei";
 import { useEffect, useState } from "react";
+interface FancyVeloraLoaderProps {
+  onComplete?: () => void;
+}
 
-export function FancyVeloraLoader() {
+export function FancyVeloraLoader({ onComplete }: FancyVeloraLoaderProps) {
   const { progress } = useProgress();
   const [displayProgress, setDisplayProgress] = useState(0);
   const [isDone, setIsDone] = useState(false);
@@ -27,6 +30,7 @@ export function FancyVeloraLoader() {
     if (Math.round(displayProgress) >= 100 && progress === 100) {
       const doneTimer = setTimeout(() => setIsDone(true), 400);
       const unmountTimer = setTimeout(() => setUnmount(true), 1600);
+      setTimeout(() => onComplete?.(), 1600);
       return () => {
         clearTimeout(doneTimer);
         clearTimeout(unmountTimer);

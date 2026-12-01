@@ -1,132 +1,14 @@
 "use client";
 
-import {
-  Environment,
-  PerformanceMonitor,
-  PerspectiveCamera,
-  Stats,
-  TransformFn,
-} from "@react-three/drei";
-import { Canvas } from "@react-three/fiber";
 import { Bottle } from "../components/bottle";
 import * as THREE from "three/webgpu";
-import Lights from "@/three/canvas/lights";
 import WaterPlane from "@/three/components/water";
-import EffectsLayer from "@/three/canvas/effects";
-import { Suspense, useState } from "react";
+import { useRef } from "react";
 import { Leafs } from "../components/leafsParticles";
-import { FancyVeloraLoader } from "../components/scene-loader";
-
-export type QualityTier = "high" | "medium" | "low";
-
-export default function Scene() {
-  // 87CEEB sky hex
-  // 800020 burgndi hex
-  const bgColor = "#c87c7c";
-
-  const transformInstance: TransformFn = ({ dummy, position, normal }) => {
-    // Position on the sampled point
-    dummy.position.copy(position);
-
-    // Orient the instance to face outward along the surface normal
-    const target = position.clone().add(normal);
-    dummy.lookAt(target);
-
-    // Optional: Rotate if your geometry points up (+Y) instead of forward (+Z)
-    dummy.rotateX(Math.PI / 2);
-
-    // Randomize scale
-    const scale = 0.5 + Math.random() * 0.8;
-    dummy.scale.setScalar(scale);
-  };
-  const [quality, setQuality] = useState<QualityTier>("high");
-  const [dpr, setDpr] = useState(1.5);
-
-  const handleDecline = () => {
-    setDpr((prev) => Math.max(0.75, prev - 0.25));
-    setQuality((prev) => (prev === "high" ? "medium" : "low"));
-  };
-
-  const handleIncline = () => {
-    setDpr((prev) => Math.min(1.5, prev + 0.25));
-    setQuality((prev) => (prev === "low" ? "medium" : "high"));
-  };
-
-  return (
-    <>
-      <FancyVeloraLoader />
-      {/*{ antialias: false }*/}
-      {/*{ antialias: false, transmissionResolutionScale: 0.5 }*/}
-      <Canvas
-        dpr={dpr}
-        shadows
-        className="h-screen w-screen"
-        gl={async (props: any) => {
-          const renderer = new THREE.WebGPURenderer({
-            ...props,
-            antialias: false,
-          });
-          await renderer.init();
-          return renderer;
-        }}
-      >
-        <PerformanceMonitor
-          onDecline={handleDecline}
-          onIncline={handleIncline}
-          flipflops={3}
-          onFallback={() => {
-            setDpr(0.75);
-            setQuality("low");
-          }}
-        >
-          <Stats />
-
-          <color attach="background" args={[bgColor]} />
-          {/*<OrbitControls />*/}
-
-          <PerspectiveCamera
-            makeDefault
-            far={1000}
-            near={0.1}
-            fov={28.719}
-            position={[0, 0.08, 0.25]}
-          />
-
-          <Suspense fallback={null}>
-            <Environment
-              files="hdri/cape_hill_2k.exr"
-              backgroundRotation={[0, -1.2, 0.2]}
-              backgroundIntensity={2}
-              environmentRotation={[0, 4.2, 0]}
-              environmentIntensity={1}
-            />
-            <Bottle />
-            <WaterPlane quality={quality} />
-            <GpuPlaneScatter />
-            <FallingPetals />
-            <Lights />
-            <Leafs />
-          </Suspense>
-          <EffectsLayer quality={quality} />
-          <fogExp2 attach="fog" args={[bgColor, 0.3]} />
-        </PerformanceMonitor>
-      </Canvas>
-    </>
-  );
-}
+import ScrollTrigger from "gsap/ScrollTrigger";
 
 import { useGLTF } from "@react-three/drei";
 import { GLTF } from "three-stdlib";
-
-type GLTFResult = GLTF & {
-  nodes: {
-    Plant_3: THREE.Mesh;
-  };
-  materials: {
-    Atlas: THREE.MeshStandardMaterial;
-  };
-};
-
 import { useMemo } from "react";
 import {
   sin,
@@ -142,11 +24,75 @@ import {
   color,
   smoothstep,
 } from "three/tsl";
+import gsap from "gsap";
+import { useFrame, useThree } from "@react-three/fiber";
+import { scrollStore } from "@/store/scrollStore";
+gsap.registerPlugin(ScrollTrigger);
+
+export default function Scene() {
+  const bottleRef = useRef<THREE.Group>(null!);
+  const envRef = useRef<THREE.Group>(null!);
+
+  const { size } = useThree();
+  // True when the 3D viewport is narrow (portrait mobile)
+  const isMobile = size.width < 768;
+  useFrame((_, delta) => {
+    if (!bottleRef.current || !envRef.current) return;
+
+    const p = scrollStore.storyProgress;
+    const damp = 1 - Math.exp(-6 * delta);
+
+    const targetBottleX = isMobile ? 0 : 0.25; // Keep centered on mobile
+    const targetBottleY = isMobile ? -0.1 : 0; // Optional vertical offset for mobile text
+    const targetEnvY = isMobile ? -1.5 : -2;
+
+    // Move bottle smoothly
+    bottleRef.current.position.y = THREE.MathUtils.lerp(
+      bottleRef.current.position.y,
+      THREE.MathUtils.lerp(0, targetBottleY, p),
+      damp,
+    );
+    bottleRef.current.position.x = THREE.MathUtils.lerp(
+      bottleRef.current.position.x,
+      THREE.MathUtils.lerp(0, targetBottleX, p),
+      damp,
+    );
+
+    // Sink water & petals, then disable rendering completely
+    envRef.current.position.y = THREE.MathUtils.lerp(
+      envRef.current.position.y,
+      THREE.MathUtils.lerp(0, targetEnvY, p),
+      damp,
+    );
+    envRef.current.visible = p < 0.98;
+  });
+
+  return (
+    <group>
+      <group ref={bottleRef}>
+        <Bottle />
+      </group>
+      <group ref={envRef}>
+        <WaterPlane />
+        <GpuPlaneScatter />
+      </group>
+      <FallingPetals />
+      <Leafs />
+    </group>
+  );
+}
+
+type GLTFResult = GLTF & {
+  nodes: {
+    Plant_3: THREE.Mesh;
+  };
+  materials: {
+    Atlas: THREE.MeshStandardMaterial;
+  };
+};
 
 export function GpuPlaneScatter({ count = 2500, areaSize = 15 }) {
-  const { nodes, materials } = useGLTF(
-    "/3d-models/Plant.glb",
-  ) as unknown as GLTFResult;
+  const { nodes } = useGLTF("/3d-models/Plant.glb") as unknown as GLTFResult;
 
   const material = useMemo(() => {
     const mat = new THREE.MeshStandardNodeMaterial({ color: "red" });
