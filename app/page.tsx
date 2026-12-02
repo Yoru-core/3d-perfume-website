@@ -61,6 +61,23 @@ export default function HomePage() {
         },
         0.2,
       );
+
+      const ingredientsTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: "#ingredients",
+          start: "top bottom", // Starts as soon as #story enters bottom of screen
+          end: "top top", // Finishes when #story reaches the top of screen
+          scrub: 1.2,
+          onUpdate: (self) => {
+            scrollStore.ingredientsProgress = self.progress;
+          },
+        },
+      });
+
+      ingredientsTl.to("ingredients-content", {
+        opacity: 0,
+        y: 20,
+      });
     },
     { scope: containerRef },
   );
@@ -107,7 +124,7 @@ export default function HomePage() {
             />
             <Lights />
             <EffectsLayer />
-            <Preload all />
+            {/*<Preload all />*/}
           </Suspense>
         </Canvas>
       </div>
@@ -146,8 +163,17 @@ export default function HomePage() {
           id="ingredients"
           className="h-screen w-full flex items-center justify-end px-12 md:px-24"
         >
-          <div className="pointer-events-auto max-w-md">
-            <h2 className="font-serif text-4xl text-white">Ingredients</h2>
+          <div className="ingredients-content pointer-events-auto max-w-md space-y-4">
+            <p className="text-xs uppercase tracking-[0.25em] text-white/70">
+              01 — The Story
+            </p>
+            <h2 className="font-serif text-4xl md:text-5xl text-white leading-tight">
+              A memory bottled in crimson glass.
+            </h2>
+            <p className="text-sm text-white/80 leading-relaxed">
+              Inspired by twilight gardens after rain, Aurel blends dark
+              blackcurrant with velvety jasmine petals and warm amber vanilla.
+            </p>{" "}
           </div>
         </section>
 

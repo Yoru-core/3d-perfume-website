@@ -59,14 +59,16 @@ export default function HeroContent({
     },
     { scope: container, dependencies: [shouldAnimate] },
   );
+  // 87CEEB sky hex
+  // 800020 burgndi hex
   return (
     <section
       ref={container}
-      className=" pointer-events-none relative flex min-h-screen w-full items-center justify-between px-[7%] text-white"
+      className=" pointer-events-none relative flex min-h-screen w-full items-center justify-between px-[7%] text-white text-shadow-lg"
     >
       {/* Left content */}
       <div
-        className="absolute top-1/10 left-1/6 xl:left-[7%] xl:top-1/2
+        className="absolute top-1/10 left-1/6 xl:left-[7%] xl:top-1/3
         xl:-translate-y-1/2 max-w-[440px]
        "
       >
@@ -120,7 +122,7 @@ export default function HeroContent({
 
       <div
         className="absolute right-[7%] top-1/2
-          hidden -translate-y-1/2 xl:block
+          hidden -translate-y-1/2
           max-w-[210px]  bottom-text"
       >
         <p className="mb-5 text-[9px] tracking-[0.25em] hero-eyebrow">

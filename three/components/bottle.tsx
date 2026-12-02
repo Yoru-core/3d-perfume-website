@@ -5,6 +5,7 @@ import React, { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
+import { useThree } from "@react-three/fiber";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -36,7 +37,7 @@ const glassmaterial = new THREE.MeshPhysicalNodeMaterial({
   reflectivity: 0.9,
   clearcoat: 1,
   clearcoatRoughness: 0.05,
-  side: THREE.FrontSide,
+  side: THREE.DoubleSide,
 });
 
 const capMaterial = new THREE.MeshStandardNodeMaterial({
@@ -58,7 +59,9 @@ export function Bottle(props: React.JSX.IntrinsicElements["group"]) {
   const { nodes, materials } = useGLTF(
     "3d-models/Bottle-model.glb",
   ) as unknown as GLTFResult;
-
+  const { size } = useThree();
+  // True when the 3D viewport is narrow (portrait mobile)
+  const isMobile = size.width < 768;
   const bottleCapRef = useRef<THREE.Group>(null!);
 
   // useGSAP(() => {
@@ -79,10 +82,12 @@ export function Bottle(props: React.JSX.IntrinsicElements["group"]) {
   //     0,
   //   );
   // });
+
+  const x = isMobile ? 0 : 0.15;
   return (
     <group {...props} dispose={null}>
       {/* <group position={[0.138, -0.005, -0.746]} rotation={[0, -0.277, 0]} scale={0.213}> */}
-      <group position={[0, 0, -0.7]} rotation={[0, -0.277, 0]} scale={0.213}>
+      <group position={[x, 0, -0.6]} rotation={[0, -0.277, 0]} scale={0.213}>
         <mesh
           castShadow
           receiveShadow

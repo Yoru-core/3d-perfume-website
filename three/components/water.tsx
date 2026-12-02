@@ -17,12 +17,15 @@ import { TSL } from "three/webgpu";
 // import { QualityTier } from "../canvas/scene";
 
 export default function WaterPlane() {
-  const { scene } = useThree();
+  const { scene, size } = useThree();
   const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
+  const isMobileBySize = size.width < 768;
 
   const { floorMat, reflectionTarget } = useMemo(() => {
     // 1. Planar reflector
-    const reflection = reflector({ resolutionScale: isMobile ? 0.5 : 1 });
+    const reflection = reflector({
+      resolutionScale: isMobile || isMobileBySize ? 0.5 : 1,
+    });
     reflection.target.rotateX(-Math.PI / 2);
 
     // 2. Animated noise for drifting puddles & water ripples

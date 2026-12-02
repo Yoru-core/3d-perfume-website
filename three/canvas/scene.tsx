@@ -7,7 +7,7 @@ import { useRef } from "react";
 import { Leafs } from "../components/leafsParticles";
 import ScrollTrigger from "gsap/ScrollTrigger";
 
-import { useGLTF } from "@react-three/drei";
+import { Float, useGLTF } from "@react-three/drei";
 import { GLTF } from "three-stdlib";
 import { useMemo } from "react";
 import {
@@ -32,19 +32,24 @@ gsap.registerPlugin(ScrollTrigger);
 export default function Scene() {
   const bottleRef = useRef<THREE.Group>(null!);
   const envRef = useRef<THREE.Group>(null!);
+  const treeOneRef = useRef<THREE.Group>(null!);
+  const treeTwoRef = useRef<THREE.Group>(null!);
 
   const { size } = useThree();
   // True when the 3D viewport is narrow (portrait mobile)
   const isMobile = size.width < 768;
+  const targetBottleX = isMobile ? 0 : -0.15; // Keep centered on mobile
+  const targetBottleY = isMobile ? -0.1 : -0.05; // Optional vertical offset for mobile text
+  const targetEnvY = isMobile ? -1.5 : -2;
+  const treeOnePositionX = isMobile ? -0.6 : -1.5;
+  const treeTwoPositionX = isMobile ? 0.5 : 2.1;
+  const treeOneScale = isMobile ? 0.4 : 0.3;
+  const treeTwoScale = isMobile ? 0.05 : 0.2;
   useFrame((_, delta) => {
     if (!bottleRef.current || !envRef.current) return;
 
     const p = scrollStore.storyProgress;
     const damp = 1 - Math.exp(-6 * delta);
-
-    const targetBottleX = isMobile ? 0 : 0.25; // Keep centered on mobile
-    const targetBottleY = isMobile ? -0.1 : 0; // Optional vertical offset for mobile text
-    const targetEnvY = isMobile ? -1.5 : -2;
 
     // Move bottle smoothly
     bottleRef.current.position.y = THREE.MathUtils.lerp(
@@ -58,6 +63,30 @@ export default function Scene() {
       damp,
     );
 
+    const TreeOneScaleAni = THREE.MathUtils.lerp(
+      treeOneRef.current.scale.x,
+      THREE.MathUtils.lerp(treeOneScale, 0, p),
+      damp,
+    );
+    const TreeTwoScaleAni = THREE.MathUtils.lerp(
+      treeTwoRef.current.scale.x,
+      THREE.MathUtils.lerp(treeTwoScale, 0, p),
+      damp,
+    );
+
+    treeOneRef.current.scale.setScalar(TreeOneScaleAni);
+    treeTwoRef.current.scale.setScalar(TreeTwoScaleAni);
+
+    treeOneRef.current.position.x = THREE.MathUtils.lerp(
+      treeOneRef.current.position.x,
+      THREE.MathUtils.lerp(treeOnePositionX, -4, p),
+      damp,
+    );
+    treeTwoRef.current.position.x = THREE.MathUtils.lerp(
+      treeTwoRef.current.position.x,
+      THREE.MathUtils.lerp(treeTwoPositionX, 4, p),
+      damp,
+    );
     // Sink water & petals, then disable rendering completely
     envRef.current.position.y = THREE.MathUtils.lerp(
       envRef.current.position.y,
@@ -66,15 +95,23 @@ export default function Scene() {
     );
     envRef.current.visible = p < 0.98;
   });
-
+  const floatSpeed = scrollStore.ingredientsProgress > 0 ? 1 : 0;
   return (
     <group>
       <group ref={bottleRef}>
+        {/*<Float speed={0.5} floatingRange={[0.01, 0.015]} floatIntensity={0.5}>*/}
         <Bottle />
+        {/*</Float>*/}
       </group>
       <group ref={envRef}>
         <WaterPlane />
         <GpuPlaneScatter />
+        <TreeModel position={[treeOnePositionX, 0, -3]} ref={treeOneRef} />
+        <TreeModel
+          position={[treeTwoPositionX, 0, -4]}
+          rotation={[0, 2, 0]}
+          ref={treeTwoRef}
+        />
       </group>
       <FallingPetals />
       <Leafs />
@@ -221,35 +258,49 @@ export function FallingPetals({ count = 400 }) {
   );
 }
 
-// type TreeGLTFResult = GLTF & {
-//   nodes: {
-//     TwistedTree_3_1: THREE.Mesh;
-//     TwistedTree_3_2: THREE.Mesh;
-//   };
-//   materials: {
-//     Bark_TwistedTree: THREE.MeshStandardMaterial;
-//     Leaves_TwistedTree: THREE.MeshStandardMaterial;
-//   };
-// };
+type TreeGLTFResult = GLTF & {
+  nodes: {
+    TwistedTree_3_1: THREE.Mesh;
+    TwistedTree_3_2: THREE.Mesh;
+  };
+  materials: {
+    Bark_TwistedTree: THREE.MeshStandardMaterial;
+    Leaves_TwistedTree: THREE.MeshStandardMaterial;
+  };
+};
 
-// export function Model(props: React.JSX.IntrinsicElements["group"]) {
-//   const { nodes, materials } = useGLTF("/Twisted-Tree.glb") as TreeGLTFResult;
-//   return (
-//     <group {...props} dispose={null}>
-//       <mesh
-//         castShadow
-//         receiveShadow
-//         geometry={nodes.TwistedTree_3_1.geometry}
-//         material={materials.Bark_TwistedTree}
-//       />
-//       <mesh
-//         castShadow
-//         receiveShadow
-//         geometry={nodes.TwistedTree_3_2.geometry}
-//         material={materials.Leaves_TwistedTree}
-//       />
-//     </group>
-//   );
-// }
+export function TreeModel(props: React.JSX.IntrinsicElements["group"]) {
+  const { nodes, materials } = useGLTF(
+    "3d-models/Twisted-Tree.glb",
+  ) as unknown as TreeGLTFResult;
 
-// useGLTF.preload("/Twisted-Tree.glb");
+  const material = new THREE.MeshStandardNodeMaterial({
+    // color: materials.Leaves_TwistedTree.color,
+    map: materials.Leaves_TwistedTree.map,
+    alphaMap: materials.Leaves_TwistedTree.alphaMap,
+    alphaTest: 0.1,
+    side: THREE.FrontSide,
+    // forceSinglePass: true,
+    emissive: "red",
+    emissiveIntensity: 5,
+    // emissiveMap: materials.Leaves_TwistedTree.map,
+  });
+  return (
+    <group {...props} dispose={null}>
+      <mesh
+        castShadow
+        receiveShadow
+        geometry={nodes.TwistedTree_3_1.geometry}
+        material={materials.Bark_TwistedTree}
+      />
+      <mesh
+        castShadow
+        receiveShadow
+        geometry={nodes.TwistedTree_3_2.geometry}
+        material={material}
+      />
+    </group>
+  );
+}
+
+useGLTF.preload("3d-models/Twisted-Tree.glb");
