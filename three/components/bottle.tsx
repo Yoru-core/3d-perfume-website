@@ -25,11 +25,8 @@ type GLTFResult = GLTF & {
 };
 
 const glassmaterial = new THREE.MeshPhysicalNodeMaterial({
-  // {...materials['Material.002']}
   color: "pink",
   transmission: 1,
-  // transparent: true,
-  // opacity: 1,
   ior: 1.52,
   thickness: 0.5,
   roughness: 0.05,
@@ -41,28 +38,29 @@ const glassmaterial = new THREE.MeshPhysicalNodeMaterial({
 });
 
 const capMaterial = new THREE.MeshStandardNodeMaterial({
-  color: "#151517", // Deep charcoal-black (never pure #000000 so studs stay visible)
-  roughness: 0.55, // Smooth matte-satin molded plastic finish
-  metalness: 0.05,
-  // ior: 1.49, // Standard ABS/acrylic cap refractive index
-  // reflectivity: 0.45,
-  // clearcoat: 0.15, // Subtle edge catchlight on the pyramidal Rockstuds
-  // clearcoatRoughness: 0.45,
+  color: "#151517",
+  roughness: 0.55,
+  metalness: 0.1,
 });
 
 const FluidMaterial = new THREE.MeshBasicNodeMaterial({
-  color: "darkred", // Deep charcoal-black (never pure #000000 so studs stay visible)
-  // Smooth matte-satin molded plastic finish
+  color: "darkred",
 });
 
 export function Bottle(props: React.JSX.IntrinsicElements["group"]) {
   const { nodes, materials } = useGLTF(
-    "3d-models/Bottle-model.glb",
+    "3d-models/bottle-model-transformed.glb",
   ) as unknown as GLTFResult;
   const { size } = useThree();
-  // True when the 3D viewport is narrow (portrait mobile)
+
   const isMobile = size.width < 768;
   const bottleCapRef = useRef<THREE.Group>(null!);
+
+  const LogoMaterial = new THREE.MeshStandardNodeMaterial({
+    map: materials["Material.004"].map,
+    roughness: 0.5,
+    metalness: 0.8,
+  });
 
   // useGSAP(() => {
   //   if (!bottleCapRef.current) return;
@@ -86,7 +84,6 @@ export function Bottle(props: React.JSX.IntrinsicElements["group"]) {
   const x = isMobile ? 0 : 0.15;
   return (
     <group {...props} dispose={null}>
-      {/* <group position={[0.138, -0.005, -0.746]} rotation={[0, -0.277, 0]} scale={0.213}> */}
       <group position={[x, 0, -0.6]} rotation={[0, -0.277, 0]} scale={0.213}>
         <mesh
           castShadow
@@ -120,7 +117,8 @@ export function Bottle(props: React.JSX.IntrinsicElements["group"]) {
           castShadow
           receiveShadow
           geometry={nodes.logo.geometry}
-          material={materials["Material.004"]}
+          // material={materials["Material.004"]}
+          material={LogoMaterial}
           position={[0.002, 0.352, 0.215]}
         />
       </group>

@@ -22,7 +22,6 @@ export default function EffectsLayer() {
     const sceneColor = scenePass.getTextureNode("output");
     const sceneViewZ = scenePass.getViewZNode();
 
-    // Convert DepthOfFieldNode output to a standard vec4 shader node for TypeScript
     const bloomPass = bloom(sceneColor, 0.5, 0.4, 1.15);
     const withBloom = sceneColor.add(bloomPass);
 
@@ -34,8 +33,6 @@ export default function EffectsLayer() {
       uniform(2),
     );
 
-    // 3. Chromatic aberration (subtle lens fringe near screen edges)
-    // chromaticAberration(node, strength, center, scale)
     const withCA = chromaticAberration(
       postDof,
       float(0.25),
@@ -43,11 +40,8 @@ export default function EffectsLayer() {
       float(1.05),
     );
 
-    // 4. Tone mapping & color space conversion
     const toneMapped = renderOutput(withCA);
 
-    // 5. Vignette (applied on .rgb after tone mapping)
-    // vignette(color, intensity, smoothness)
     const finalOutput = vignette(toneMapped.rgb, float(0.8), 0.65);
     pipeline.outputNode = finalOutput;
     pipelineRef.current = pipeline;

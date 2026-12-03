@@ -14,7 +14,6 @@ export function BackgroundController() {
   useFrame((_, delta) => {
     const damp = 1 - Math.exp(-6 * delta);
 
-    // Determine target color based on which section is active
     const targetColor = new THREE.Color().copy(HERO_COLOR);
 
     if (scrollStore.ingredientsProgress > 0) {

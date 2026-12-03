@@ -64,7 +64,7 @@ export default function HeroContent({
   return (
     <section
       ref={container}
-      className=" pointer-events-none relative flex min-h-screen w-full items-center justify-between px-[7%] text-white text-shadow-lg"
+      className=" pointer-events-none relative flex min-h-screen w-full items-center justify-between px-[7%] text-white "
     >
       {/* Left content */}
       <div
@@ -73,14 +73,14 @@ export default function HeroContent({
        "
       >
         <p
-          className="text-center xl:text-left  hero-eyebrow mb-6 text-[10px] tracking-[0.3em]
+          className="font-serif text-center xl:text-left  hero-eyebrow mb-6 text-[10px] tracking-[0.3em]
             opacity-0"
         >
           THE ART OF FRAGRANCE — 01
         </p>
 
         <h1
-          className="hero-title xl:font-(--font-cormorant)
+          className="hero-title xl:font-serif
           text-4xl text-center font-bold
           xl:text-left
           xl:text-[clamp(3.5rem,5.5vw,4.3rem)]
@@ -95,7 +95,7 @@ export default function HeroContent({
         <p
           className="hero-description mt-7 max-w-[300px]
           text-[14px] leading-6 tracking-wide
-         opacity-0 hidden xl:block"
+         opacity-0 hidden xl:block "
         >
           A fragrance that lingers beyond the moment. Discover a world of
           elegance, emotion and unforgettable sensations.
@@ -132,7 +132,7 @@ export default function HeroContent({
         <div className="mb-5 h-px w-full bg-white separator-line" />
 
         <h2
-          className="font-(--font-cormorant)
+          className="font-serif
           text-4xl italic leading-tight hero-title"
         >
           Born to be

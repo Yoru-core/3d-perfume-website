@@ -3,18 +3,15 @@ import { useEffect, useMemo } from "react";
 import {
   color,
   float,
-  Fn,
   mix,
   mx_noise_float,
   positionWorld,
   reflector,
   smoothstep,
   vec2,
-  vec3,
 } from "three/tsl";
 import * as THREE from "three/webgpu";
 import { TSL } from "three/webgpu";
-// import { QualityTier } from "../canvas/scene";
 
 export default function WaterPlane() {
   const { scene, size } = useThree();
@@ -77,7 +74,7 @@ export default function WaterPlane() {
       floorMat,
       reflectionTarget: reflection.target,
     };
-  }, [isMobile]);
+  }, [isMobile, isMobileBySize]);
 
   useEffect(() => {
     scene.add(reflectionTarget);
@@ -87,25 +84,7 @@ export default function WaterPlane() {
   }, [scene, reflectionTarget]);
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} material={floorMat}>
-      {/* Puddle & Sand Ground Plane */}
       <planeGeometry args={[100, 100]} />
     </mesh>
   );
-
-  /* <MeshReflectorMaterial
-          ref={materialRef}
-          blur={[300, 100]}          // Softens the reflection vertically like the bottle's reflection
-          resolution={1024}          // Reflection texture quality
-          mixBlur={1}                // Blends the blur with surface roughness
-          mixStrength={1.5}          // Intensity of the reflections
-          roughness={0.15}           // Keeps highlights glossy yet slightly diffused
-          depthScale={1.2}           // Adds depth fade to reflections
-          minDepthThreshold={0.4}
-          maxDepthThreshold={1.4}
-          // color={'lightblue'}
-          // color="#080305"            // Very dark plum/black base color
-          metalness={0.8}            // High metalness creates the mirror-like sheen
-          normalMap={normalMap}
-          normalScale={[0.15, 0.15]} // Subtle distortion so reflections stay readable
-        /> */
 }
